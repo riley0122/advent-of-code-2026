@@ -9,6 +9,8 @@ typedef std::pair<uint16_t, uint8_t> occurance_t;
 
 std::vector<uint16_t> ReadInput();
 bool compareOccurances(occurance_t a, occurance_t b);
+bool compareOccurancesReverse(occurance_t a, occurance_t b);
+void analyzeList(std::vector<occurance_t>);
 
 int main() {
     std::vector<uint16_t> ids = ReadInput();
@@ -33,15 +35,13 @@ int main() {
         occurances.push_back(occurance);
     }
 
+    // Part 1
     std::sort(occurances.begin(), occurances.end(), compareOccurances);
+    analyzeList(occurances);
 
-    uint16_t mostCommon = occurances.at(0).first;
-    uint16_t secondMostCommon = occurances.at(1).first;
-    uint16_t thirdMostCommon = occurances.at(2).first;
-
-    uint32_t result = mostCommon * secondMostCommon * thirdMostCommon;
-
-    std::cout << "3 most common multiplied together gives: " << result << std::endl;
+    // Part 2
+    std::sort(occurances.begin(), occurances.end(), compareOccurancesReverse);
+    analyzeList(occurances);
 
     return 0;
 }
@@ -61,4 +61,18 @@ std::vector<uint16_t> ReadInput() {
 
 bool compareOccurances(occurance_t a, occurance_t b) {
     return a.second > b.second;
+}
+
+bool compareOccurancesReverse(occurance_t a, occurance_t b) {
+    return a.second < b.second;
+}
+
+void analyzeList(std::vector<occurance_t> occurances) {
+    uint16_t first = occurances.at(0).first;
+    uint16_t second = occurances.at(1).first;
+    uint16_t third = occurances.at(2).first;
+
+    uint32_t result = first * second * third;
+
+    std::cout << "Top 3 in list multiplied give: " << result << std::endl;
 }
