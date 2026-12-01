@@ -1,10 +1,47 @@
+#include <algorithm>
+#include <vector>
+#include <map>
 #include <string>
 #include <fstream>
+#include <iostream>
+
+typedef std::pair<uint16_t, uint8_t> occurance_t;
 
 std::vector<uint16_t> ReadInput();
+bool compareOccurances(occurance_t a, occurance_t b);
 
 int main() {
     std::vector<uint16_t> ids = ReadInput();
+
+    std::map<uint16_t, uint8_t> occuranceCounter;
+
+    for (int i = 0; i < ids.size(); i++) {
+        uint16_t id = ids[i];
+        if (occuranceCounter.count(id) > 0) {
+            occuranceCounter[id] = occuranceCounter.at(id) + 1;
+        } else {
+            occuranceCounter[id] = 1;
+        }
+    }
+
+    std::vector<occurance_t> occurances;
+
+    for (auto const& x : occuranceCounter) {
+        uint16_t id = x.first;
+        uint8_t count = x.second;
+        occurance_t occurance(id, count);
+        occurances.push_back(occurance);
+    }
+
+    std::sort(occurances.begin(), occurances.end(), compareOccurances);
+
+    uint16_t mostCommon = occurances.at(0).first;
+    uint16_t secondMostCommon = occurances.at(1).first;
+    uint16_t thirdMostCommon = occurances.at(2).first;
+
+    uint32_t result = mostCommon * secondMostCommon * thirdMostCommon;
+
+    std::cout << "3 most common multiplied together gives: " << result << std::endl;
 
     return 0;
 }
@@ -20,4 +57,8 @@ std::vector<uint16_t> ReadInput() {
     }
 
     return inputItems;
+}
+
+bool compareOccurances(occurance_t a, occurance_t b) {
+    return a.second > b.second;
 }
