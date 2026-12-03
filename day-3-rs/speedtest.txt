@@ -1,0 +1,5 @@
+Benchmark 1: ./target/release/day-3-rs (290 runs)
+                mean     ±       σ          min     …     max
+  Wall Time     10.3 ms  ±     0.2 ms      10.0 ms  …    11.7 ms
+  Memory         1.8 MiB ±     0.0 MiB      1.8 MiB …     1.8 MiB
+ 

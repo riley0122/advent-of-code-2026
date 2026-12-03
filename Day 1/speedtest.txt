@@ -1,0 +1,5 @@
+Benchmark 1: ./a.out (960 runs)
+                mean     ±       σ          min     …     max
+  Wall Time      2.1 ms  ±     0.3 ms       1.9 ms  …     5.6 ms
+  Memory         1.4 MiB ±     0.0 MiB      1.4 MiB …     1.5 MiB
+ 
