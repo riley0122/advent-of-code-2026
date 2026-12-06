@@ -10,39 +10,17 @@ fn main() {
         buttons.push(button.to_string());
     }
 
-    for button in buttons.clone() {
-        let mut current_display: String = "0".to_string();
-        current_display = apply_button(&button, current_display);
-        let outcome = current_display.parse().unwrap_or(0);
-        if !possible_numbers.contains(&outcome) {
-            possible_numbers.push(outcome);
-        }
-    }
+    possible_numbers.push(0);
 
-    for first_button in buttons.clone() {
-        for second_button in buttons.clone() {
-            let mut current_display: String = "0".to_string();
-            current_display = apply_button(&first_button, current_display);
-            current_display = apply_button(&second_button, current_display);
-            let outcome = current_display.parse().unwrap_or(0);
-            
-            if !possible_numbers.contains(&outcome) {
-                possible_numbers.push(outcome);
-            }
-        }
-    }
+    let mut lastsize = 0;
+    while lastsize < possible_numbers.len() {
+        lastsize = possible_numbers.len();
 
-    for first_button in buttons.clone() {
-        for second_button in buttons.clone() {
-            for third_button in buttons.clone() {
-                let mut current_display: String = "0".to_string();
-                current_display = apply_button(&first_button, current_display);
-                current_display = apply_button(&second_button, current_display);
-                current_display = apply_button(&third_button, current_display);
-                let outcome = current_display.parse().unwrap_or(0);
-                
-                if !possible_numbers.contains(&outcome) {
-                    possible_numbers.push(outcome);
+        for option in possible_numbers.clone() {
+            for button in buttons.clone() {
+                let number: u32 = apply_button(&button, option.to_string()).parse().unwrap();
+                if !possible_numbers.contains(&number) {
+                    possible_numbers.push(number);
                 }
             }
         }
@@ -53,7 +31,7 @@ fn main() {
 
 fn apply_button(button_text: &str, input_display: String) -> String {
     let button_content = button_text.replace("[", "").replace("]", "");
-    let mut current_display = input_display;
+    let mut current_display = input_display.clone();
     if button_content.len() == 1 {
         if current_display == "0" {
             current_display = button_content;
@@ -94,6 +72,10 @@ fn apply_button(button_text: &str, input_display: String) -> String {
 
     if current_display == "" {
         current_display = "0".to_string();
+    }
+
+    if current_display.parse::<u32>().unwrap() > 9999 {
+        return input_display;
     }
 
     return current_display;
