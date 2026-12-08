@@ -1,10 +1,19 @@
-use std::{collections::{HashMap, VecDeque}, fs, println};
+use std::{collections::{BTreeMap}, fs, println};
+
+use crate::direction::RIGHT;
+
+enum direction {
+    UP,
+    DOWN,
+    LEFT,
+    RIGHT,
+}
 
 fn main() {
     let input_file_content = fs::read_to_string("input.txt").expect("Should have read input");
 
     let mut ids: Vec<u32> = Vec::new();
-    let mut connections: HashMap<u32, Vec<u32>> = HashMap::new();
+    let mut connections: BTreeMap<u32, Vec<u32>> = BTreeMap::new();
 
     for instruction in input_file_content.split_whitespace() {
         let starting_id = instruction.split("-").collect::<Vec<&str>>()[0].parse::<u32>().unwrap();
@@ -48,35 +57,87 @@ fn main() {
     let mut available = connections.clone();
     available.remove(&grid[0][0]);
 
-    for y in 0..side_length {
-        for x in 0..side_length {
-            if (x, y) == (0, 0) {continue;}
-            let mut options = available.clone();
+    let mut x = 1;
+    let mut y = 0;
+    let mut inset = 0;
+    let mut dir = RIGHT;
+    
+    while available.len() > 0 && x < side_length && y < side_length {
+        if (x, y) == (0, 0) {continue;}
+        let mut options = available.clone();
 
-            let neighbours = get_neighbours((x, y), side_length);
-            for neighbour in neighbours {
-                let neighbour_value = grid[neighbour.0][neighbour.1];
-                if neighbour_value == 0 {continue;}
-                options.retain(|_, n_connections| n_connections.contains(&neighbour_value));
+        let neighbours = get_neighbours((x, y), side_length);
+        for neighbour in neighbours {
+            let neighbour_value = grid[neighbour.0][neighbour.1];
+            if neighbour_value == 0 {continue;}
+            options.retain(|_, n_connections| n_connections.contains(&neighbour_value));
+        }
+
+        if x == 0 || y == 0 || x == side_length - 1 || y == side_length - 1 {
+            options.retain(|_, n_connections| n_connections.len() <= 3);
+        }
+
+        if (x, y) == (0, side_length - 1) || (x, y) == (side_length - 1, 0) || (x, y) == (side_length - 1, side_length - 1) {
+            options.retain(|_, n_connections| n_connections.len() == 2);
+        }
+
+        if options.len() == 0 {
+            println!("Couldnt find a solution for this orientation.");
+            return;
+        }
+
+        let candidate = *(options.iter().nth(0).unwrap().0);
+        available.remove(&candidate);
+        grid[x][y] = candidate;
+
+        match dir {
+            direction::RIGHT => {
+                if x >= side_length - 1 - inset {
+                    dir = direction::DOWN;
+                    y += 1;
+                } else {
+                    x += 1;
+                }
             }
-
-            if x == 0 || y == 0 || x == side_length - 1 || y == side_length - 1 {
-                options.retain(|_, n_connections| n_connections.len() <= 3);
+            direction::DOWN => {
+                if y >= side_length - 1 - inset {
+                    dir = direction::LEFT;
+                    x -= 1;
+                } else {
+                    y += 1;
+                }
             }
-
-            if (x, y) == (0, side_length) || (x, y) == (side_length, 0) || (x, y) == (side_length, side_length) {
-                options.retain(|_, n_connections| n_connections.len() == 2);
+            direction::LEFT => {
+                if x <= 0 + inset {
+                    dir = direction::UP;
+                    inset += 1;
+                    y -= 1;
+                } else {
+                    x -= 1;
+                }
             }
-
-            if options.len() == 0 {continue;}
-
-            let candidate = *(options.iter().nth(0).unwrap().0);
-            available.remove(&candidate);
-            grid[x][y] = candidate;
+            direction::UP => {
+                if y <= 0 + inset {
+                    dir = direction::RIGHT;
+                    x += 1;
+                } else {
+                    y -= 1;
+                }
+            }
         }
     }
 
     println!("Center: {}", grid[side_length / 2][side_length / 2]);
+
+
+    for y in 0..side_length {
+        for x in 0..side_length {
+            if grid[x][y] == 2026 {
+                println!("Found 2026 at {},{}", x, y);
+                break;
+            }
+        }
+    }
 }
 
 fn get_neighbours(pos: (usize, usize), max_size: usize) -> Vec<(usize, usize)>{
